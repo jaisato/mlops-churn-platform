@@ -1,4 +1,5 @@
 import fcntl
+import json
 import os
 import shutil
 import stat
@@ -81,6 +82,8 @@ url=""; out=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -o) out="$2"; shift ;;
+    -d) n="$(ls "$STUB_LOG_DIR" | grep -c '^payload-' || true)"
+        printf '%s' "$2" > "$STUB_LOG_DIR/payload-$n.json"; shift ;;
     http*) url="$1" ;;
   esac
   shift
@@ -320,6 +323,23 @@ def test_retrain_envia_avisos_al_webhook(retrain, tmp_path):
     curl = _log(retrain.logs, "curl")
     assert curl.count("http://hook.test/x") == 2  # "Reentrenando" + "Modelo recargado"
     assert "[churn] Reentrenando con clientes.csv" in curl
+
+
+def test_retrain_avisa_con_json_valido_aunque_el_mensaje_tenga_comillas_y_saltos(retrain):
+    """El cuerpo del webhook se interpolaba a mano: un error con comillas era JSON invalido.
+
+    Justo los avisos de fallo (el `detail` del dataset de etiquetas trae el mensaje de
+    pandas, p. ej. `KeyError: "['churn'] not in index"`) no llegaban nunca.
+    """
+    error = "KeyError: \\\"['churn'] not in index\\\"\\nver el log del trainer"
+    labels = '{"status": "error", "error": "' + error + '"}'
+    result = retrain(labels=labels, labels_exit="2", WEBHOOK_URL="http://hook.test/x")
+    assert result.returncode == 2, result.stdout + result.stderr
+    payloads = sorted(retrain.logs.glob("payload-*.json"))
+    assert payloads, "no se envio ningun aviso"
+    textos = [json.loads(p.read_text())["text"] for p in payloads]
+    assert any("KeyError: \"['churn'] not in index\"\nver el log del trainer" in t for t in textos)
+    assert all(t.startswith("[churn] ") for t in textos)
 
 
 def test_retrain_no_reentrena_si_no_hay_etiquetas_nuevas_desde_el_modelo_en_servicio(retrain):

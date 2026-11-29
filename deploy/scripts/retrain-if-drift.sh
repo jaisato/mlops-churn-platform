@@ -52,8 +52,14 @@ if [ -n "${CHURN_API_KEY:-}" ]; then auth=(-H "X-API-Key: ${CHURN_API_KEY}"); fi
 notify() {
   echo ">> $1"
   if [ -n "${WEBHOOK_URL:-}" ]; then
+    # El JSON lo serializa python3 (el script ya lo usa): interpolado a mano, un mensaje
+    # con comillas o saltos de linea (el error de pandas que acaba en `detail`, una ruta)
+    # era JSON invalido, el webhook lo rechazaba y el aviso de fallo no llegaba.
+    local payload
+    payload="$(python3 -c 'import json, sys; print(json.dumps({"text": "[churn] " + sys.argv[1]}))' "$1")" \
+      || payload='{"text": "[churn] (aviso no serializable)"}'
     curl -fsS -X POST -H 'Content-Type: application/json' \
-      -d "{\"text\": \"[churn] $1\"}" "$WEBHOOK_URL" >/dev/null || echo "!! Aviso no enviado"
+      -d "$payload" "$WEBHOOK_URL" >/dev/null || echo "!! Aviso no enviado"
   fi
 }
 
