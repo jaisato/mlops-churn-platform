@@ -50,5 +50,13 @@ def configure_logging(level: str = "INFO", stream: TextIO | None = None) -> None
     root.setLevel(level.upper())
     for name in UVICORN_LOGGERS:  # un unico formato para todo el proceso
         uvicorn_logger = logging.getLogger(name)
+        desactivado = not uvicorn_logger.propagate and not uvicorn_logger.handlers
+        if name == "uvicorn.access" and desactivado:
+            # `--no-access-log` deja asi este logger (sin handlers ni propagacion) y uvicorn
+            # decide si registra cada peticion con `hasHandlers()`. Reactivar la propagacion
+            # anulaba la opcion: el Dockerfile y `make run` la pasan porque la API ya escribe
+            # su propia linea JSON por peticion, y salian las dos (tambien cada scrape de
+            # /metrics y con CHURN_ACCESS_LOG=false). Un logger sin configurar propaga.
+            continue
         uvicorn_logger.handlers = []
         uvicorn_logger.propagate = True

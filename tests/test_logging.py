@@ -119,3 +119,49 @@ def test_configure_logging_redirige_uvicorn_al_formato_json(root_logger_restaura
     for name in UVICORN_LOGGERS:
         assert logging.getLogger(name).handlers == []
         assert logging.getLogger(name).propagate is True
+
+
+@pytest.fixture()
+def uvicorn_loggers_restaurados(root_logger_restaurado):
+    """Guarda y repone handlers, nivel y propagacion de los loggers de uvicorn."""
+    estado = {
+        name: (
+            list(logging.getLogger(name).handlers),
+            logging.getLogger(name).propagate,
+            logging.getLogger(name).level,
+        )
+        for name in UVICORN_LOGGERS
+    }
+    yield
+    for name, (handlers, propagate, level) in estado.items():
+        logger = logging.getLogger(name)
+        logger.handlers, logger.propagate = handlers, propagate
+        logger.setLevel(level)
+
+
+def test_configure_logging_respeta_no_access_log_de_uvicorn(uvicorn_loggers_restaurados):
+    """`uvicorn --no-access-log` (Dockerfile, `make run`) apaga uvicorn.access y la app lo
+    reactivaba al importarse: cada peticion salia dos veces en el log (la linea JSON de la
+    API y la de uvicorn), tambien los scrapes de /metrics y con CHURN_ACCESS_LOG=false."""
+    import uvicorn
+
+    # Config.__init__ configura el logging de uvicorn; despues se importa la app.
+    uvicorn.Config(app="churn.serving.main:app", access_log=False)
+    configure_logging("INFO")
+    acceso = logging.getLogger("uvicorn.access")
+    assert not acceso.hasHandlers()  # lo que uvicorn consulta para registrar cada peticion
+    # El resto de uvicorn sigue redirigido al formato JSON.
+    assert logging.getLogger("uvicorn.error").propagate is True
+    assert logging.getLogger("uvicorn.error").handlers == []
+
+
+def test_configure_logging_redirige_uvicorn_access_si_uvicorn_lo_deja_activo(
+    uvicorn_loggers_restaurados,
+):
+    import uvicorn
+
+    uvicorn.Config(app="churn.serving.main:app")  # access_log=True por defecto
+    configure_logging("INFO")
+    acceso = logging.getLogger("uvicorn.access")
+    assert acceso.handlers == [] and acceso.propagate is True
+    assert acceso.hasHandlers()  # via el handler JSON de la raiz
