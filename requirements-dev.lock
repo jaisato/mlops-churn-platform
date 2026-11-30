@@ -2,7 +2,7 @@
 #    uv pip compile requirements-dev.txt -o requirements-dev.lock --universal --python-version 3.11
 alembic==1.20.1
     # via mlflow
-annotated-doc==0.0.5
+annotated-doc==0.0.7
     # via fastapi
 annotated-types==0.8.0
     # via pydantic
@@ -97,7 +97,7 @@ h11==0.16.0
     #   uvicorn
 httpcore==1.0.9
     # via httpx
-httptools==0.8.0
+httptools==0.9.0
     # via uvicorn
 httpx==0.28.1
     # via -r requirements-dev.txt
@@ -379,7 +379,7 @@ uvicorn==0.54.0
     # via
     #   -r requirements.txt
     #   mlflow-skinny
-uvloop==0.22.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
 waitress==3.0.2 ; sys_platform == 'win32'
     # via mlflow
