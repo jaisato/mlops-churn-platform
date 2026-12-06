@@ -72,7 +72,9 @@ services:
       options: { max-size: "10m", max-file: "3" }
 
   caddy:
-    image: caddy:2.8
+    # 2.11: la 2.8 (v2.8.4) esta compilada con Go 1.22.3, de mayo de 2024, y arrastra
+    # los avisos de net/http y crypto/tls publicados desde entonces.
+    image: caddy:2.11
     # Docker publica puertos saltandose ufw: sin IP de bind explicita, 80/443 quedarian
     # expuestos a Internet aunque el firewall los deniegue. Por eso VPN_BIND_IP es obligatoria.
     ports:
