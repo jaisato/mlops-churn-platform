@@ -47,7 +47,9 @@ services:
         condition: service_healthy
 
   mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.22.0  # misma familia que el cliente (requirements.txt)
+    # v2.22.4: la v2.22.0 tiene CVE-2025-11201 (path traversal al crear un modelo, RCE
+    # sin autenticar en el tracking server). Mismas migraciones de BD que la 2.22.0.
+    image: ghcr.io/mlflow/mlflow:v2.22.4  # misma familia que el cliente (requirements.txt)
     # La UI se sirve tras Caddy en /mlflow/ (strip_prefix). NO anadir --static-prefix:
     # moveria las rutas ajax-api bajo /mlflow y Caddy las dejaria sin prefijo (404).
     command: >
@@ -70,7 +72,9 @@ services:
       options: { max-size: "10m", max-file: "3" }
 
   caddy:
-    image: caddy:2.8
+    # 2.11: la 2.8 (v2.8.4) esta compilada con Go 1.22.3, de mayo de 2024, y arrastra
+    # los avisos de net/http y crypto/tls publicados desde entonces.
+    image: caddy:2.11
     # Docker publica puertos saltandose ufw: sin IP de bind explicita, 80/443 quedarian
     # expuestos a Internet aunque el firewall los deniegue. Por eso VPN_BIND_IP es obligatoria.
     ports:
