@@ -10,6 +10,12 @@ on:
         required: false
         default: "latest"
 
+# Sin permisos por defecto para el GITHUB_TOKEN: build-push declara los suyos y deploy
+# (el job que escribe en el runner la configuracion de WireGuard y la clave SSH de
+# produccion) no usa el token. Sin esto, deploy recibia los permisos por defecto del
+# repositorio, que segun su configuracion pueden ser de escritura en todo.
+permissions: {}
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/mlops-churn-platform
