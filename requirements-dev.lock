@@ -64,7 +64,7 @@ defusedxml==0.7.1
     # via py-serializable
 docker==7.2.0
     # via mlflow
-fastapi==0.165.0
+fastapi==0.168.0
     # via
     #   -r requirements.txt
     #   mlflow-skinny
@@ -99,17 +99,17 @@ h11==0.16.0
     #   uvicorn
 httpcore==1.0.9
     # via httpx
-httpcore2==2.18.0 ; sys_platform != 'emscripten'
+httpcore2==2.18.1 ; sys_platform != 'emscripten'
     # via httpx2
 httptools==0.9.0
     # via uvicorn
 httpx==0.29.0
     # via -r requirements-dev.txt
-httpx2==2.18.0
+httpx2==2.18.1
     # via -r requirements-dev.txt
 httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten'
     # via httpx2
-hypothesis==6.170.28
+hypothesis==6.173.3
     # via -r requirements-dev.txt
 idna==3.20
     # via
@@ -262,7 +262,7 @@ pydantic==2.14.4
     #   pydantic-settings
 pydantic-core==2.50.5
     # via pydantic
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
     # via -r requirements.txt
 pygments==2.21.0
     # via
