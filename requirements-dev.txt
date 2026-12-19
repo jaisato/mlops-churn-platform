@@ -1,7 +1,7 @@
 -r requirements.txt
 pytest>=9.2.0
 pytest-cov>=7.1.0
-hypothesis>=6.176.0
+hypothesis>=6.177.0
 mutmut>=3.10.0
 ruff>=0.17.7
 mypy>=2.4.1
