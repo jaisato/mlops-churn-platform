@@ -135,7 +135,7 @@ kiwisolver==1.5.1
     # via matplotlib
 libcst==1.9.0
     # via mutmut
-librt==0.16.0 ; platform_python_implementation != 'PyPy'
+librt==0.17.0 ; platform_python_implementation != 'PyPy'
     # via mypy
 license-expression==30.4.4
     # via cyclonedx-python-lib
@@ -170,10 +170,12 @@ msgpack==1.2.4
     # via cachecontrol
 mutmut==3.10.0
     # via -r requirements-dev.txt
-mypy==2.4.1
+mypy==2.5.0
     # via -r requirements-dev.txt
 mypy-extensions==1.2.0
-    # via mypy
+    # via
+    #   librt
+    #   mypy
 narwhals==2.29.0
     # via scikit-learn
 numpy==2.4.6 ; python_full_version < '3.12'
