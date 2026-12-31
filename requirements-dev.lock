@@ -64,7 +64,7 @@ defusedxml==0.7.1
     # via py-serializable
 docker==7.2.0
     # via mlflow
-fastapi==0.168.3
+fastapi==0.170.8
     # via
     #   -r requirements.txt
     #   mlflow-skinny
