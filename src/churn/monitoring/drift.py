@@ -64,8 +64,8 @@ def psi_numeric(reference: pd.Series, current: pd.Series, bins: int = 10) -> flo
     edges = bin_edges(ref, bins)
     ref_counts, _ = np.histogram(ref, bins=edges)
     cur_counts, _ = np.histogram(cur, bins=edges)
-    ref_pct = ref_counts / max(ref_counts.sum(), 1)
-    cur_pct = cur_counts / max(cur_counts.sum(), 1)
+    ref_pct = ref_counts / max(int(ref_counts.sum()), 1)
+    cur_pct = cur_counts / max(int(cur_counts.sum()), 1)
     return _psi_from_distributions(ref_pct, cur_pct)
 
 
