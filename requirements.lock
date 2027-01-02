@@ -117,7 +117,7 @@ numpy==2.4.6 ; python_full_version < '3.12'
     #   pandas
     #   scikit-learn
     #   scipy
-numpy==2.5.5 ; python_full_version >= '3.12'
+numpy==2.6.0 ; python_full_version >= '3.12'
     # via
     #   -r requirements.txt
     #   contourpy
@@ -195,7 +195,11 @@ requests==2.34.2
     #   databricks-sdk
     #   docker
     #   mlflow-skinny
-scikit-learn==1.9.1
+scikit-learn==1.9.1 ; python_full_version < '3.12'
+    # via
+    #   -r requirements.txt
+    #   mlflow
+scikit-learn==1.10.0 ; python_full_version >= '3.12'
     # via
     #   -r requirements.txt
     #   mlflow

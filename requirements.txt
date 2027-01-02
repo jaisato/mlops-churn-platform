@@ -3,9 +3,15 @@ uvicorn[standard]>=0.58.0,<1.0
 pydantic>=2.14.4,<3.0
 pydantic-settings>=2.16.4,<3.0
 pandas>=2.3.3,<3.0
-numpy>=2.4.6,<3.0
-scikit-learn>=1.9.1,<2.0
-scipy>=1.17.1,<2.0
+# numpy 2.5+, scipy 1.18+ y scikit-learn 1.10+ exigen Python >=3.12 y no publican
+# wheels cp311. Los suelos siguen el ultimo wheel de cada interprete de la CI (3.11-3.13);
+# `make lock --universal` fija esas series en el lock. Dependabot los mueve juntos.
+numpy>=2.4.6,<2.5 ; python_version < "3.12"
+numpy>=2.6.0,<3.0 ; python_version >= "3.12"
+scikit-learn>=1.9.1,<1.10 ; python_version < "3.12"
+scikit-learn>=1.10.0,<2.0 ; python_version >= "3.12"
+scipy>=1.17.1,<1.18 ; python_version < "3.12"
+scipy>=1.18.1,<2.0 ; python_version >= "3.12"
 joblib>=1.6.0,<2.0
 mlflow>=2.22.5,<3.0
 prometheus-client>=0.27.0,<1.0
