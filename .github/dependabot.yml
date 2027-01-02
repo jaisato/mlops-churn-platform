@@ -18,6 +18,10 @@
 # recientes, y las series que dejan de soportar Python 3.11 no pueden subir solas en
 # requirements.txt (Dependabot resolvia contra 3.11, no cambiaba el fichero y fallaba con
 # "Expected content to change"). El grupo va delante del comodin para que no las absorba.
+# Tras partir los suelos por marcador, Dependabot seguia intentando reescribir el suelo
+# 3.11 al mismo valor (scipy 1.17.1, numpy 2.4.6, scikit-learn 1.9.1). Se ignoran las
+# series que exigen Python >=3.12: el lock ya las fija para 3.12+, y un parche 3.11
+# (2.4.7, 1.17.2, 1.9.2) sigue pudiendo entrar.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -45,6 +49,12 @@ updates:
         versions: [">=3"]
       - dependency-name: "mlflow"
         versions: [">=3"]
+      - dependency-name: "numpy"
+        versions: [">=2.5"]
+      - dependency-name: "scipy"
+        versions: [">=1.18"]
+      - dependency-name: "scikit-learn"
+        versions: [">=1.10"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
