@@ -13,6 +13,11 @@
 # menores y de parche, y los dos paquetes con salto pendiente se ignoran ademas por version.
 # La imagen base del Dockerfile se mantiene en la serie 3.12 hasta que el lock tenga wheels
 # para 3.14 (pyarrow no las tiene y la #8 fallo al construir).
+#
+# numpy, scipy y scikit-learn se actualizan juntos: scikit-learn 1.10 exige numpy/scipy
+# recientes, y las series que dejan de soportar Python 3.11 no pueden subir solas en
+# requirements.txt (Dependabot resolvia contra 3.11, no cambiaba el fichero y fallaba con
+# "Expected content to change"). El grupo va delante del comodin para que no las absorba.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -20,9 +25,19 @@ updates:
     schedule:
       interval: weekly
     groups:
+      scientific-stack:
+        patterns:
+          - numpy
+          - scipy
+          - scikit-learn
+        update-types: ["minor", "patch"]
       python-dependencies:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+        exclude-patterns:
+          - numpy
+          - scipy
+          - scikit-learn
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
